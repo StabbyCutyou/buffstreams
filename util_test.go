@@ -59,3 +59,11 @@ func TestMessageBytesToInt(t *testing.T) {
 		}
 	}
 }
+
+func TestMaxIntMessageHeader(t *testing.T) {
+	maxSize := int(^uint(0) >> 1)
+	header := intToByteArray(int64(maxSize), messageSizeToBitLength(maxSize))
+	if got, n := byteArrayToUInt32(header); n <= 0 || got != int64(maxSize) {
+		t.Errorf("decoded %d from %d bytes, want %d", got, n, maxSize)
+	}
+}
