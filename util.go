@@ -15,10 +15,14 @@ func intToByteArray(value int64, bufferSize int) []byte {
 	return toWriteLen
 }
 
-// Formula for taking size in bytes and calculating # of bits to express that size
-// http://www.exploringbinary.com/number-of-bits-in-a-decimal-integer/
+// Keep the existing fixed header width for wire compatibility, but never
+// allocate less than the signed varint encoding of the maximum message size.
 func messageSizeToBitLength(messageSize int) int {
 	bytes := float64(messageSize)
-	header := math.Ceil(math.Floor(math.Log2(bytes)+1)/8.0) + 1
-	return int(header)
+	header := int(math.Ceil(math.Floor(math.Log2(bytes)+1)/8.0)) + 1
+	var buf [binary.MaxVarintLen64]byte
+	if n := binary.PutVarint(buf[:], int64(messageSize)); n > header {
+		return n
+	}
+	return header
 }
